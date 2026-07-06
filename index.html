@@ -1382,17 +1382,21 @@ h1,h2,h3{font-family:var(--font-h);color:var(--ink);font-weight:650;text-wrap:ba
     if (endDot) anchors.push(endDot);
     var total = 0, marks = [];
 
+    function anchorPos(a){
+      /* offsetLeft/offsetTop ignore CSS transforms, so anchors measure at
+         their final layout position even while reveal animations run */
+      var x = 0, y = 0, n = a;
+      while (n && n !== wrap) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+      return { x: x + a.offsetWidth / 2, y: y + a.offsetHeight / 2 };
+    }
     function build(){
-      var wr = wrap.getBoundingClientRect();
-      svg.setAttribute("viewBox", "0 0 " + Math.round(wr.width) + " " + Math.round(wr.height));
-      svg.setAttribute("width", Math.round(wr.width));
-      svg.setAttribute("height", Math.round(wr.height));
-      var pts = anchors.map(function(a){
-        var r = a.getBoundingClientRect();
-        return { x: r.left - wr.left + r.width/2, y: r.top - wr.top + r.height/2 };
-      });
+      var w = wrap.offsetWidth, h = wrap.offsetHeight;
+      svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+      svg.setAttribute("width", w);
+      svg.setAttribute("height", h);
+      var pts = anchors.map(anchorPos);
       if (pts.length < 2) return;
-      var bow = wr.width > 900 ? 34 : 6;
+      var bow = w > 900 ? 34 : 6;
       var d = "M " + pts[0].x + " " + pts[0].y;
       marks = [];
       path.setAttribute("d", d);
